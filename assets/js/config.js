@@ -25,7 +25,7 @@
     // Search URL built from the NAP — works without an API key or a short link.
     // Swap for the clinic's own maps.app.goo.gl link once you have it; the
     // footer of every page hard-codes this same URL.
-    mapsUrl:      'https://www.google.com/maps/search/?api=1&query=Dental+Experts%2C+Rishika+Galleria%2C+Sector+8%2C+Sonipat%2C+Haryana+131001',
+    mapsUrl:      'https://maps.google.com/?cid=9934966062872171851',
 
     address: {
       line1:   '2nd Floor, Rishika Galleria, Parsvnath City',
