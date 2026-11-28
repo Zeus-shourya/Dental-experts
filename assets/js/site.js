@@ -239,9 +239,17 @@
     var sel = $('#f-treatment');
     if (!sel) return;
 
+    /* Links now arrive as contact.html#book=<slug>: a fragment is not a new
+       URL to Google, so fifteen treatment links no longer look like fifteen
+       copies of this page. ?service=<slug> still works for old links. */
     var params = new URLSearchParams(window.location.search);
-    var slug = params.get('service');
+    var hashMatch = /^#book=([a-z-]+)$/i.exec(window.location.hash);
+    var slug = hashMatch ? hashMatch[1] : params.get('service');
     if (!slug) return;
+    if (hashMatch) {
+      var target = document.getElementById('book');
+      if (target) window.setTimeout(function () { target.scrollIntoView(); }, 60);
+    }
 
     // only ever a slug we wrote ourselves — never inject it into the DOM
     slug = slug.replace(/[^a-z-]/gi, '');
