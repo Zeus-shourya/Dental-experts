@@ -155,12 +155,13 @@ exist.
 ### 2. Opening hours — confirmed
 
 ~~Google published only "Open · Closes 7 pm", so the schedule was a guess.~~
-The clinic has since confirmed: **open seven days a week, 10:00 am – 7:00 pm.**
+The clinic first confirmed 10:00 am – 7:00 pm; on 30 Nov 2026 the hours were updated to match the
+Google Business Profile: **open seven days a week, 10:00 am – 9:00 pm.**
 
 That is now consistent across the top bar and footer of all five pages, the
 Office Hours block in `contact.html`, `hours` in `assets/js/config.js`, and the
 `openingHoursSpecification` in the JSON-LD on `index.html` and `contact.html`.
-The booking form time slots already ran 10 AM to 7 PM and still match.
+The booking form time slots run 10 AM to 9 PM to match.
 
 If the hours ever change, change all six together — a clinic site with two
 different opening times on it is worse than one with none

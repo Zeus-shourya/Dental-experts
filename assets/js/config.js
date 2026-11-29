@@ -36,12 +36,13 @@
       country: 'IN'
     },
 
-    /* Confirmed by the clinic: open seven days, 10:00 am to 7:00 pm.
+    /* Open seven days, 10:00 am to 9:00 pm (matches the Google Business Profile;
+       confirmed 30 Nov 2026 — earlier 10 am to 7 pm).
        Mirrored in the top bar and footer of all five pages, the Office Hours
        block on contact.html, and the openingHoursSpecification in the JSON-LD
        on index.html and contact.html. Change all of them together. */
     hours: {
-      week:  'Monday – Sunday · 10:00 am – 7:00 pm',
+      week:  'Monday – Sunday · 10:00 am – 9:00 pm',
       note:  'Open seven days a week'
     },
 
