@@ -566,8 +566,9 @@ page, hours not matching Google — were already fixed.
 - `full-mouth-rehabilitation-in-sonipat.html`, `smile-design-in-sonipat.html` —
   the doctor's priorities 3 and 4. Both use the clinic's own case photos.
 
-**Implant page:** "from ₹35,000" in the title, description, a price note and the
-cost FAQ (the doctor's own figure: 35,000–40,000); four "why us" cards; the
+**Implant page:** "₹28,000 with crown" for a single implant (confirmed 3 Dec 2026,
+replacing the book's 35,000) in the title, description, a price note and the
+cost FAQ; four "why us" cards; the
 dentist; FAQs on pain, how long treatment takes, and how long an implant lasts.
 
 **Booking form** (`contact.html`, `site.js` section 4):
