@@ -1067,3 +1067,40 @@ main, .foot { overflow-x: hidden; overflow-x: clip; }
    must not be cropped — half the story would be cut off — so they sit inside
    the frame instead of filling it. */
 .svc-media img.fit { object-fit: contain; }
+
+/* -- 14. Growth-book additions (Dec 2026) --------------------------------- */
+
+/* The implant price, stated before anyone has to ask for it. */
+.price-note {
+  margin-top: 1.4rem; padding: 14px 18px;
+  background: var(--stone); border-left: 3px solid var(--gold);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+.price-note strong { color: var(--navy); font-weight: 500; }
+
+/* Booking form: a short hint under a field, and the check-your-details step. */
+.field-hint { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+.form-confirm {
+  margin-top: 20px; padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid var(--gold); border-radius: var(--r-lg); background: var(--ivory);
+}
+.form-confirm:focus { outline: none; }
+.form-confirm:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+.fc-sub { font-size: .9rem; color: var(--muted); margin: .3em 0 1em; }
+.fc-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0 0 1.2rem; font-size: .95rem; }
+.fc-list dt { color: var(--muted); }
+.fc-list dd { margin: 0; color: var(--navy); overflow-wrap: anywhere; }
+.fc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 480px) {
+  .fc-list { grid-template-columns: 1fr; gap: 2px; }
+  .fc-list dd { margin-bottom: 8px; }
+  .fc-actions .btn { width: 100%; }
+}
+
+/* Footer: four columns now that the treatment pages have their own list. */
+.foot-grid { grid-template-columns: 1.4fr 1fr 1.1fr 1.3fr; }
+@media (max-width: 1040px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px)  { .foot-grid { grid-template-columns: 1fr; } }
+/* .btn sets display, which beats the UA's [hidden] rule — so a hidden button
+   stayed on screen. The confirm step hides the submit button this way. */
+.btn[hidden] { display: none; }

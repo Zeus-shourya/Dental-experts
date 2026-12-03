@@ -43,9 +43,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/css/site.css">
-<script src="assets/js/config.js?v=20261129" defer></script>
-<script src="assets/js/site.js?v=20261129" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=20261203">
+<script src="assets/js/config.js?v=20261203" defer></script>
+<script src="assets/js/site.js?v=20261203" defer></script>
 
 <script type="application/ld+json">
 {
@@ -182,7 +182,7 @@
     </a>
     <div class="tb-r">
       <span>Mon&ndash;Sun &middot; 10:00 am &ndash; 9:00 pm</span>
-      <span class="tb-addr">2nd Floor, Rishika Galleria, Parsvnath City, Sector 8, Sonipat</span>
+      <span class="tb-addr">2nd Floor, Rishika Galleria, Parsvnath City, SCO-55, Sector 8, Sonipat</span>
     </div>
   </div>
 </div>
@@ -233,7 +233,7 @@
 
   <div class="drawer-foot">
     <a href="tel:+919034555897">+91 90345 55897</a>
-    <span class="tb-addr">2nd Floor, Rishika Galleria, Parsvnath City, Sector 8, Sonipat</span>
+    <span class="tb-addr">2nd Floor, Rishika Galleria, Parsvnath City, SCO-55, Sector 8, Sonipat</span>
     <a href="https://www.instagram.com/dentalexperts.sonipat/" target="_blank" rel="noopener">Instagram</a>
   </div>
 </div>
@@ -311,7 +311,8 @@
 
               <div class="field">
                 <label for="f-phone">Phone Number <span class="req">*</span></label>
-                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter 10 digit phone number" required>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter 10 digit phone number" required aria-describedby="f-phone-hint">
+                <span class="field-hint" id="f-phone-hint">Your WhatsApp number, so the clinic can reply.</span>
               </div>
 
               <div class="field field-full">
@@ -319,11 +320,31 @@
                 <input id="f-email" name="email" type="email" autocomplete="email" placeholder="Enter your email">
               </div>
 
+              <!-- Area and timing let the desk call the nearest, most ready patients
+                   first. Both go into the WhatsApp message; neither is sent to
+                   analytics. -->
+              <div class="field">
+                <label for="f-area">Your Area or Sector <span class="req">*</span></label>
+                <input id="f-area" name="area" type="text" autocomplete="address-level3" placeholder="e.g. Sector 14, Model Town, Murthal" required>
+              </div>
+
+              <div class="field">
+                <label for="f-start">When Would You Like to Start? <span class="req">*</span></label>
+                <select id="f-start" name="start" required>
+                  <option value="">&mdash; Please choose &mdash;</option>
+                  <option>As soon as possible</option>
+                  <option>This month</option>
+                  <option>In 1&ndash;3 months</option>
+                  <option>Just looking for information</option>
+                </select>
+              </div>
+
               <div class="field field-full">
                 <label for="f-treatment">Service</label>
                 <select id="f-treatment" name="treatment">
                   <option value="">&mdash; Please choose a service &mdash;</option>
                   <option data-slug="root-canal">Magnification-aided root canal treatment</option>
+                  <option data-slug="second-opinion">Second opinion (told I need an extraction)</option>
                   <option data-slug="crowns">Crown or bridge</option>
                   <option data-slug="full-mouth-rehabilitation">Full mouth rehabilitation</option>
                   <option data-slug="implants">Dental implant / implant-supported prosthesis</option>
@@ -380,6 +401,16 @@
               <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23Z"/></svg>
               Send on WhatsApp
             </button>
+
+            <div class="form-confirm" data-form-confirm hidden tabindex="-1" aria-labelledby="fc-title">
+              <h3 class="d3" id="fc-title">Check Your Details</h3>
+              <p class="fc-sub">This is what will be sent to the clinic on WhatsApp.</p>
+              <dl class="fc-list"></dl>
+              <div class="fc-actions">
+                <button type="button" class="btn btn-wa" data-fc-send>Looks Right &mdash; Send on WhatsApp</button>
+                <button type="button" class="btn btn-line" data-fc-edit>Edit Details</button>
+              </div>
+            </div>
 
             <p class="form-note form-status" role="status">
               This form has no server behind it. Submitting opens WhatsApp with your
@@ -485,19 +516,29 @@
       </div>
 
       <div>
-        <h3>Quick Links</h3>
+        <h3>Explore</h3>
         <ul class="foot-links">
           <li><a href="/">Home</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="services.html">Services</a></li>
-          <li><a href="root-canal-treatment-in-sonipat.html">Root Canal in Sonipat</a></li>
-          <li><a href="dental-implants-in-sonipat.html">Dental Implants in Sonipat</a></li>
-          <li><a href="braces-and-invisalign-in-sonipat.html">Braces &amp; Invisalign</a></li>
-          <li><a href="dental-clinic-near-murthal.html">Dental Clinic near Murthal</a></li>
+          <li><a href="services.html">All Treatments</a></li>
           <li><a href="/#membership">Membership</a></li>
           <li><a href="founder.html">Our Dentist</a></li>
+          <li><a href="dental-clinic-near-murthal.html">Dental Clinic near Murthal</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="contact.html#book">Book an Appointment</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Treatments in Sonipat</h3>
+        <ul class="foot-links">
+          <li><a href="dental-implants-in-sonipat.html">Dental Implants</a></li>
+          <li><a href="root-canal-treatment-in-sonipat.html">Root Canal Treatment</a></li>
+          <li><a href="second-opinion-and-failed-root-canal-sonipat.html">Second Opinion &amp; Failed Root Canal</a></li>
+          <li><a href="clear-aligners-in-sonipat.html">Clear Aligners</a></li>
+          <li><a href="braces-and-invisalign-in-sonipat.html">Braces &amp; Invisalign</a></li>
+          <li><a href="full-mouth-rehabilitation-in-sonipat.html">Full Mouth Rehabilitation</a></li>
+          <li><a href="smile-design-in-sonipat.html">Smile Design</a></li>
         </ul>
       </div>
 

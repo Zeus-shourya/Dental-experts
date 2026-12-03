@@ -9,12 +9,21 @@
      4. Booking form -> WhatsApp
      4b. Preselect treatment from ?service=
      5. Click-to-load map
+     6. Conversion tracking (GA4, plus Meta Pixel once an ID is set)
    ========================================================================== */
 (function () {
   'use strict';
 
   var $  = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* One call reports a conversion to GA4 and, if it is loaded, to the Meta
+     Pixel. Each is guarded: a blocked or missing tracker must never stop a
+     patient's booking from going through. */
+  var track = function (gaEvent, gaParams, metaEvent, metaParams) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', gaEvent, gaParams || {}); } catch (e) {}
+    try { if (metaEvent && typeof window.fbq === 'function') window.fbq('track', metaEvent, metaParams || {}); } catch (e) {}
+  };
 
   /* -- 1. Header gains a shadow once the page moves ----------------------- */
   (function header() {
@@ -198,35 +207,100 @@
      message from the fields and hands off to wa.me, so the patient sends it
      from their own phone. Nothing they type passes through a third-party form
      processor — which matters on a medical site with a free-text box. */
+  /* Submitting no longer opens WhatsApp straight away. The form is checked,
+     then a "Check your details" panel shows exactly what will be sent, and
+     WhatsApp opens from its button. That step is where accidental and fake
+     entries drop out, and the area and start-time fields let the desk call
+     the nearest, most ready patients first. */
   (function form() {
     var forms = $$('form[data-wa-form]');
     if (!forms.length || !window.DX) return;
 
     forms.forEach(function (f) {
+      var panel  = $('[data-form-confirm]', f);
+      var submit = $('button[type="submit"]', f);
+      var status = $('.form-status', f);
+      var phone  = f.elements.phone;
+      var pending = null;
+
+      var val = function (n) {
+        var el = f.elements[n];
+        return el && el.value ? el.value.trim() : '';
+      };
+
+      /* 10 digits, or 12 with the 91 country code — anything else is a typo. */
+      var checkPhone = function () {
+        if (!phone) return;
+        var d = phone.value.replace(/\D/g, '');
+        var ok = d.length === 10 || (d.length === 12 && d.indexOf('91') === 0);
+        phone.setCustomValidity(phone.value.trim() && !ok
+          ? 'Please enter a 10 digit mobile number.' : '');
+      };
+      if (phone) phone.addEventListener('input', checkPhone);
+
+      var showPanel = function (show) {
+        if (!panel) return;
+        panel.hidden = !show;
+        if (submit) submit.hidden = show;
+      };
+
       f.addEventListener('submit', function (e) {
         e.preventDefault();
+        checkPhone();
+        if (!f.checkValidity()) { f.reportValidity(); return; }
 
-        var val = function (n) {
-          var el = f.elements[n];
-          return el && el.value ? el.value.trim() : '';
-        };
+        var rows = [
+          ['Name', val('name')],
+          ['Phone', val('phone')],
+          ['Email', val('email')],
+          ['Area', val('area')],
+          ['Treatment', val('treatment')],
+          ['Wants to start', val('start')],
+          ['Preferred date', val('date')],
+          ['Preferred time', val('time')],
+          ['Message', val('message')]
+        ].filter(function (r) { return r[1]; });
 
         var lines = ['Hello Dental Experts, I would like to book an appointment.', ''];
-        var add = function (label, v) { if (v) lines.push(label + ': ' + v); };
+        rows.forEach(function (r) { lines.push(r[0] + ': ' + r[1]); });
+        pending = { text: lines.join('\n'), treatment: val('treatment'), start: val('start') };
 
-        add('Name',      val('name'));
-        add('Phone',     val('phone'));
-        add('Email',     val('email'));
-        add('Treatment', val('treatment'));
-        add('Preferred date', val('date'));
-        add('Preferred time', val('time'));
-        add('Message',   val('message'));
+        if (!panel) { send(); return; }
 
-        var status = $('.form-status', f);
-        if (status) status.textContent = 'Opening WhatsApp with your details…';
-
-        window.open(window.DX.waLink(lines.join('\n')), '_blank', 'noopener');
+        /* textContent only: these are the patient's own words. */
+        var dl = $('.fc-list', panel);
+        dl.textContent = '';
+        rows.forEach(function (r) {
+          var dt = document.createElement('dt'); dt.textContent = r[0];
+          var dd = document.createElement('dd'); dd.textContent = r[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        showPanel(true);
+        panel.focus();
       });
+
+      var send = function () {
+        if (!pending) return;
+        if (status) status.textContent = 'Opening WhatsApp with your details…';
+        window.open(window.DX.waLink(pending.text), '_blank', 'noopener');
+        /* What converted, never who: no name, phone, area or message. */
+        track('generate_lead', {
+          method: 'whatsapp_form',
+          treatment: pending.treatment || 'not chosen',
+          start_timing: pending.start || 'not given'
+        }, 'Lead', { content_name: pending.treatment || 'not chosen' });
+      };
+
+      if (panel) {
+        $('[data-fc-send]', panel).addEventListener('click', send);
+        $('[data-fc-edit]', panel).addEventListener('click', function () {
+          showPanel(false);
+          var first = f.elements.name;
+          if (first) first.focus();
+        });
+        /* Any edit after the panel is up means the summary is stale. */
+        f.addEventListener('input', function () { if (!panel.hidden) showPanel(false); });
+      }
     });
   })();
 
@@ -284,6 +358,48 @@
       box.innerHTML = '';
       box.appendChild(frame);
     });
+  })();
+
+  /* -- 6. Conversion tracking --------------------------------------------- */
+  /* Calls and WhatsApp taps are how most patients reach the clinic, so they
+     are counted as conversions alongside form leads. Delegated, so every
+     tel: and wa.me link on every page is covered without touching markup. */
+  (function clicks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      var where = window.location.pathname.replace(/^\/+|\.html$/g, '') || 'home';
+      if (/^tel:/i.test(href)) {
+        track('click_call', { link_page: where }, 'Contact', { content_name: 'call' });
+      } else if (/wa\.me\//i.test(href)) {
+        track('click_whatsapp', { link_page: where }, 'Contact', { content_name: 'whatsapp' });
+      } else if (/writereview/i.test(href)) {
+        track('click_review', { link_page: where });
+      }
+    });
+  })();
+
+  /* Meta Pixel. Dormant until DX.metaPixelId is set in config.js — the ID
+     comes from the clinic's own Meta Business account (Events Manager).
+     Only page views and the Lead/Contact events above are sent: never a
+     name, phone number, area or message. */
+  (function metaPixel() {
+    var id = window.DX && window.DX.metaPixelId;
+    if (!id || !/^\d{8,20}$/.test(String(id))) return;
+    /* Meta's standard base code, unminified. */
+    var fbq = window.fbq = function () {
+      if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+      else fbq.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq = fbq;
+    fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    fbq('init', String(id));
+    fbq('track', 'PageView');
   })();
 
 })();

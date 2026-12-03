@@ -548,3 +548,47 @@ says how many there are, so it needs changing when the count does.
 - **Full Mouth Rehabilitation, Braces, Invisalign and Dental Trauma Management**
   were added on the clinic's instruction. Unlike root canals, crowns and
   extractions, they are not corroborated by the Google listing or its reviews.
+
+---
+
+## Growth book changes (3 December 2026)
+
+Website changes made from the *Dental Experts Growth Book* (Biz India Live,
+Edition 1, December 2026). The book's research crawl ran 26 Nov – 1 Dec, partly
+before the 29–30 Nov changes went live, so some of its findings — no implant
+page, hours not matching Google — were already fixed.
+
+**New pages** (in the sitemap, footer and service rows):
+- `second-opinion-and-failed-root-canal-sonipat.html` — the book's "save your
+  tooth" engine and its "failed root canal page" quick win, as one page.
+- `clear-aligners-in-sonipat.html` — "clear aligners" is the term with no clear
+  owner in Sonipat search; uses the generic term, not the trademark.
+- `full-mouth-rehabilitation-in-sonipat.html`, `smile-design-in-sonipat.html` —
+  the doctor's priorities 3 and 4. Both use the clinic's own case photos.
+
+**Implant page:** "from ₹35,000" in the title, description, a price note and the
+cost FAQ (the doctor's own figure: 35,000–40,000); four "why us" cards; the
+dentist; FAQs on pain, how long treatment takes, and how long an implant lasts.
+
+**Booking form** (`contact.html`, `site.js` section 4):
+- New required fields: area or sector, and when the patient wants to start.
+- A phone check (10 digits, or 12 starting 91).
+- A "Second opinion (told I need an extraction)" option, slug `second-opinion`.
+- A "Check your details" step before WhatsApp opens.
+
+**Tracking** (`site.js` section 6): GA4 events `generate_lead` (form sent),
+`click_call`, `click_whatsapp` and `click_review`. Parameters are treatment and
+start timing only — never name, phone, area or message. A Meta Pixel loader is
+built in but dormant: paste the clinic's Pixel ID into `metaPixelId` in
+`config.js` and it starts sending PageView, Lead and Contact.
+
+**Also:** the home stat said 19 reviews while the section below it said 25 —
+fixed. The short address in the top bar and drawer now includes SCO-55, as the
+Google listing does. The home page's six service cards now lead with implants,
+root canal, clear aligners, full mouth rehab, smile design and emergencies. The
+footer has a separate "Treatments in Sonipat" column. `site.css` now carries a
+`?v=` version like the scripts.
+
+**Short review link:** `sonipatdentalexperts.com/review` redirects to the
+Google review form. Send it on WhatsApp the evening after a visit, or print it
+as a QR code for the desk. It is `noindex` and kept out of the sitemap.

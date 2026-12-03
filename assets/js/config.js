@@ -53,7 +53,13 @@
     email: null,
 
     /* Prefilled WhatsApp text. Kept short: long prefills get truncated on iOS. */
-    waText: 'Hello Dental Experts, I would like to book an appointment.'
+    waText: 'Hello Dental Experts, I would like to book an appointment.',
+
+    /* Meta Pixel ID (digits only), from the clinic's Meta Business account:
+       Events Manager -> Data sources -> the pixel's ID. Empty means no pixel
+       loads. Once set, every page reports a PageView, and site.js reports a
+       Lead for each form sent and a Contact for each call or WhatsApp tap. */
+    metaPixelId: ''
   };
 
   /* Builds a wa.me link with the message URL-encoded. */
